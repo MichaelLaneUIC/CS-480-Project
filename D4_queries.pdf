@@ -1,0 +1,71 @@
+from flask import Flask, render_template, request
+import pymysql
+from db import query, execute
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def home():
+    return render_template("home.html")
+
+
+# 1. LIST: rows of one main table, read live
+@app.route("/products")
+def products():
+    rows = query("SELECT Product_ID, Name, Price, Inventory FROM Products ORDER BY Product_ID")
+    return render_template("table.html", title="Products", rows=rows)
+
+
+# 2. SEARCH / FILTER: parameterized LIKE
+@app.route("/customers")
+def customers():
+    q = request.args.get("q", "").strip()
+    rows = query(
+        """SELECT Customer_ID, First_Name, Last_Name, Email, Rewards
+           FROM Customer
+           WHERE First_Name LIKE %s OR Last_Name LIKE %s
+           ORDER BY Last_Name""",
+        (f"%{q}%", f"%{q}%"),
+    )
+    return render_template("search.html", title="Customer search", rows=rows, q=q)
+
+
+# 3. REPORT: D4 Q3-style join + GROUP BY + window function (RANK)
+@app.route("/report")
+def report():
+    rows = query(
+        """SELECT p.Name AS product,
+                  SUM(oi.Quantity) AS units_sold,
+                  SUM(oi.Quantity * p.Price) AS revenue,
+                  RANK() OVER (ORDER BY SUM(oi.Quantity * p.Price) DESC) AS revenue_rank
+           FROM Products p
+           JOIN OrderItems oi ON oi.Product_ID = p.Product_ID
+           JOIN Orders o      ON o.Order_Number = oi.Order_Number
+           GROUP BY p.Product_ID, p.Name
+           ORDER BY revenue_rank"""
+    )
+    return render_template("table.html", title="Product revenue report (join + GROUP BY + RANK)", rows=rows)
+
+
+# 4. INSERT FORM: Review has an FK to Customer; show DB errors instead of crashing
+@app.route("/review/new", methods=["GET", "POST"])
+def new_review():
+    message, ok = None, False
+    if request.method == "POST":
+        try:
+            execute(
+                "INSERT INTO Review (Review_ID, Customer_ID, Stars) VALUES (%s, %s, %s)",
+                (request.form["review_id"], request.form["customer_id"], request.form["stars"]),
+            )
+            message, ok = "Review added.", True
+        except pymysql.MySQLError as e:
+            message = f"Database error {e.args[0]}: {e.args[1]}"
+        except Exception as e:  # e.g. non-numeric input
+            message = f"Error: {e}"
+    reviews = query("SELECT Review_ID, Customer_ID, Stars FROM Review ORDER BY Review_ID DESC LIMIT 5")
+    return render_template("form.html", message=message, ok=ok, reviews=reviews)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
