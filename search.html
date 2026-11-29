@@ -1,7 +1,0 @@
-{% extends "base.html" %}{% block body %}<h2>Add a review</h2>
-<form method="post">
- Review ID <input name="review_id" required> Customer ID <input name="customer_id" required>
- Stars (0-5) <input name="stars" required> <button>Add</button>
-</form>
-{% if message %}<p class="{{ 'ok' if ok else 'err' }}">{{message}}</p>{% endif %}
-<h3>Latest reviews</h3>{% set rows = reviews %}{% include "_rows.html" %}{% endblock %}

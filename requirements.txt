@@ -1,2 +1,2 @@
-Flask>=3.0
+tabulate
 PyMySQL>=1.1
