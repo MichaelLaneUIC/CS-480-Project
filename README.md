@@ -28,15 +28,14 @@ mysql -u root -p coffee_shop < data.sql
 ## 2. Install
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ## 3. Run
 
 ```bash
-python app.py -u root -d coffee_shop
+python app.py -u root -d coffee_shop [--host HOST] [--port PORT] [-p PASSWORD]
+Notes: Argument in Barckets is optional
 ```
 
 You will be prompted for the MySQL password. Other options: `--host` (default localhost), `--port` (default 3306), `-p PASSWORD`.
