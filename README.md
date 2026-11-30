@@ -47,5 +47,3 @@ You will be prompted for the MySQL password. Other options: `--host` (default lo
 3. Option **4** again: order `1051`, customer `999`. The program prints
    `MySQL error 1452: Cannot add or update a child row: a foreign key constraint fails ...` and returns to the menu.
 4. Option **4** with order `1050` again: `MySQL error 1062: Duplicate entry`.
-
-Clean up afterwards: `DELETE FROM Orders WHERE Order_Number IN (1050, 1051);`
