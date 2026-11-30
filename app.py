@@ -51,7 +51,7 @@ def report(cur):
 
     print(tabulate(rows, headers="keys", tablefmt="grid", colalign=("center",) * len(rows)))
 
-def add_to_table(cur):
+def add_to_table(con, cur):
     print("Before insertion")
     cur.execute("SELECT * FROM Orders")
     rows = cur.fetchall()
@@ -71,7 +71,8 @@ def add_to_table(cur):
         cur.execute(""" 
                     INSERT INTO Orders (Order_Number, Customer_ID, Employee_ID, Payment, Date_Ordered)
                     VALUES (%s, %s, %s, %s, %s)""",
-                    (f"%{input1}%", f"%{input2}%", f"%{input3}%", f"%{input4}%", f"%{input5}%"))
+                    (f"{input1}", f"{input2}", f"{input3}", f"{input4}", f"{input5}"))
+        con.commit()
     except pymysql.MySQLError as e:
         print("Error occured, no insertion made")
         print(f"Error: {e.args[1]}")
@@ -125,7 +126,7 @@ def main():
                     report(cursor)
 
                 if user_input == "4":
-                    add_to_table(cursor)
+                    add_to_table(connection, cursor)
 
                 if user_input == "quit":
                     break
